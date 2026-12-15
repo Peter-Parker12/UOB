@@ -1,0 +1,7 @@
+services:
+  web:
+    build: .
+    container_name: uob-scanner-demo
+    ports:
+      - "3429:80"
+    restart: unless-stopped

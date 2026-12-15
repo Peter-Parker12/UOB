@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Affluent Customer Scanner · Prototype demo</title>
+<title>Affluent Customer Scanner</title>
+<meta name="claude:search" content="Banking prospect scanner dashboard. Browse a ranked, filterable list of affluent prospects, open one to see its score, reasons, likely life event, matched offer and next action, and use an admin configuration page to change signal weights, score thresholds and scope filters. Dark sidebar with red accents, similar to a CRM lead list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,25 +15,35 @@
   --h:'Montserrat',system-ui,sans-serif; --b:'Figtree',system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-body{font-family:var(--b);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;min-height:100vh}
+body{font-family:var(--b);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;min-height:100vh;display:flex}
 button{font:inherit;cursor:pointer}
-.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 28px;position:sticky;top:0;z-index:5}
-.brand{font-family:var(--h);font-weight:800;font-size:17px}
-.brand b{color:var(--red)}
-.crumb{color:#c9bfc2;font-size:13px}
-.pill{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:6px 14px;border-radius:999px;text-transform:uppercase}
-main{max-width:1240px;margin:0 auto;padding:24px 28px 60px}
+/* sidebar */
+.side{width:232px;background:var(--ink);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column}
+.brand{font-family:var(--h);font-weight:800;font-size:16px;line-height:1.2;padding:0 10px 22px}
+.brand b{color:var(--red);display:block}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#cdc2c5;text-decoration:none;font-weight:600;margin-bottom:4px}
+.nav a:hover{background:var(--ink2);color:#fff}
+.nav a.on{background:var(--red);color:#fff}
+.nav svg{width:17px;height:17px;flex-shrink:0}
+.side .who{margin-top:auto;padding:12px 10px 0;border-top:1px solid #3a2125;font-size:12px;color:#a89da0}
+.side .who b{display:block;color:#fff;font-size:13px}
+.wrap{flex:1;min-width:0}
+header.bar{background:#fff;border-bottom:1px solid var(--line);padding:16px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:4}
+header.bar .crumb{color:var(--mute);font-size:13px}
+header.bar .crumb b{color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:26px 32px 70px}
 h1{font-family:var(--h);font-size:24px;font-weight:800;margin-bottom:4px}
-.sub{color:var(--mute);margin-bottom:18px}
+.sub{color:var(--mute);margin-bottom:20px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
 .kpi .n{font-family:var(--h);font-weight:800;font-size:26px;color:var(--red)}
 .kpi .l{color:var(--mute);font-size:12px}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.filters input,.filters select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.filters input,.filters select,.fld input[type=number],.fld select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .filters input[type=search]{min-width:230px}
 .filters label{color:var(--mute);font-size:12px;display:flex;align-items:center;gap:8px}
-.filters input[type=range]{padding:0;accent-color:var(--red);width:120px}
+input[type=range]{accent-color:var(--red)}
+.filters input[type=range]{padding:0;width:120px}
 .count{margin-left:auto;color:var(--mute);font-size:13px}
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th{background:var(--ink);color:#fff;text-align:left;font-size:12px;padding:12px 14px;font-weight:600;white-space:nowrap}
@@ -54,6 +65,8 @@ tbody tr:hover{background:#fdf5f7}
 .tag.warn{background:#fdf0d8;color:var(--amber)}
 .why{color:var(--mute);font-size:12.5px}
 .foot{margin-top:16px;color:var(--mute);font-size:12px}
+.scopebar{background:var(--soft);color:var(--red-d);border-radius:10px;padding:9px 14px;font-size:12.5px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.scopebar a{color:var(--red-d);font-weight:700;margin-left:auto}
 /* detail */
 .back{background:none;border:0;color:var(--red-d);font-weight:700;margin-bottom:10px;padding:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -76,42 +89,83 @@ tbody tr:hover{background:#fdf5f7}
 .btn{padding:9px 16px;border-radius:8px;border:1px solid transparent;font-weight:700}
 .btn.p{background:var(--red);color:#fff}
 .btn.p:hover{background:var(--red-d)}
-.btn.g{background:#fff;color:#fff;background:transparent;border-color:#5b4549}
+.btn.g{background:transparent;color:#fff;border-color:#5b4549}
 .btn.g:hover{border-color:#fff}
+.btn.l{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.l:hover{border-color:var(--ink)}
 .note{margin-top:10px;font-size:12.5px;color:#ffb3c0;min-height:18px}
 .stack{display:grid;gap:16px;align-content:start}
 .uc{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--red);margin-bottom:4px}
 .consent-no{color:var(--amber);font-weight:700}
 .consent-ok{color:var(--green);font-weight:700}
-@media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.sig{grid-template-columns:1fr 1fr 40px}td.hide,th.hide{display:none}}
+/* config */
+.cfg{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.cfg .card+.card{margin-top:16px}
+.cfg h3{font-size:15px}
+.cfg .hint{color:var(--mute);font-size:12.5px;margin:-4px 0 12px}
+.srow{display:grid;grid-template-columns:44px 1fr 150px 54px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .nm b{display:block;font-size:13.5px}
+.srow .nm small{color:var(--mute);font-size:12px}
+.srow input[type=range]{width:100%}
+.srow .val{font-family:var(--h);font-weight:700;text-align:right}
+.srow.off .nm,.srow.off input[type=range],.srow.off .val{opacity:.4}
+.sw{position:relative;width:38px;height:22px;display:inline-block}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#cfc7ca;border-radius:22px;transition:.15s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--red)}
+.sw input:checked+span:before{transform:translateX(16px)}
+.fld{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.fld:first-of-type{border-top:0}
+.fld small{display:block;color:var(--mute);font-size:12px}
+.fld input[type=number]{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}
+.chip{display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
+.chip input{accent-color:var(--red)}
+.chip.on{background:var(--soft);border-color:#f3b6c2;color:var(--red-d)}
+.prev{position:sticky;top:84px}
+.prev .n{font-family:var(--h);font-weight:800;font-size:34px;color:var(--red);line-height:1.1}
+.prev .l{color:var(--mute);font-size:12.5px;margin-bottom:12px}
+.prev .mini{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:6px 0 14px;background:#efeaec}
+.prev .mini i{display:block;height:100%}
+.leg{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
+.leg b{font-weight:700}
+.sticky-actions{display:flex;gap:8px;margin-top:16px}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media(max-width:980px){.cfg,.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.sig{grid-template-columns:1fr 1fr 40px}td.hide,th.hide{display:none}.prev{position:static}}
+@media(max-width:760px){.side{display:none}main{padding:20px 16px}header.bar{padding:14px 16px}.srow{grid-template-columns:44px 1fr 54px}.srow input[type=range]{grid-column:1/-1;order:5}}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="brand">Affluent <b>Customer Scanner</b></div>
-  <div class="crumb" id="crumb">Ranked prospects</div>
-  <div class="pill">Prototype · synthetic data</div>
+<aside class="side">
+  <div class="brand">Affluent<b>Customer Scanner</b></div>
+  <nav class="nav">
+    <a href="#" id="nav-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Ranked prospects</a>
+    <a href="#settings" id="nav-cfg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Configuration</a>
+  </nav>
+  <div class="who"><b>Admin</b>Privilege Banking</div>
+</aside>
+<div class="wrap">
+  <header class="bar"><div class="crumb" id="crumb"></div></header>
+  <main id="app"></main>
 </div>
-<main id="app"></main>
+<div class="toast" id="toast"></div>
 
 <script>
-/* ---------- Synthetic data (all people and scores are invented) ---------- */
-function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const R=rng(2027);
-const pick=a=>a[Math.floor(R()*a.length)];
-const between=(a,b)=>Math.round(a+R()*(b-a));
-
+/* ---------- Signal catalogue and default configuration ---------- */
 const SIGNALS={
-  role:{label:'Senior role at a large employer',w:[20,28]},
-  home:{label:'Searching for a second home',w:[15,22],event:'Buying a second home'},
-  webinar:{label:'Attended wealth webinar',w:[12,18]},
-  travel:{label:'Frequent overseas travel',w:[8,14]},
-  network:{label:'Professional network signals',w:[5,9]},
-  biz:{label:'Business owner registration',w:[18,26],event:'Growing or selling a business'},
-  edu:{label:'Overseas education enquiry for a child',w:[12,18],event:"Funding a child's education abroad"},
-  retire:{label:'Engages with retirement planning content',w:[10,16],event:'Planning for retirement'},
-  fx:{label:'Engages with investment and FX content',w:[8,14]},
-  promo:{label:'Recent promotion or job change',w:[10,16],event:'New role, rising income'},
+  role:{label:'Senior role at a large employer',desc:'Job title and employer size',w:28},
+  home:{label:'Searching for a second home',desc:'Property search activity',w:22,event:'Buying a second home'},
+  webinar:{label:'Attended wealth webinar',desc:'Wealth or investment event attendance',w:18},
+  travel:{label:'Frequent overseas travel',desc:'Travel frequency and destinations',w:14},
+  network:{label:'Professional network signals',desc:'Seniority and connections on professional networks',w:9},
+  biz:{label:'Business owner registration',desc:'Registered business ownership',w:26,event:'Growing or selling a business'},
+  edu:{label:'Overseas education enquiry for a child',desc:'Study-abroad enquiries',w:18,event:"Funding a child's education abroad"},
+  retire:{label:'Engages with retirement planning content',desc:'Retirement and insurance content',w:16,event:'Planning for retirement'},
+  fx:{label:'Engages with investment and FX content',desc:'Investment, FX and market content',w:14},
+  promo:{label:'Recent promotion or job change',desc:'Role change in the last 12 months',w:16,event:'New role, rising income'},
 };
 const EVENTS={
   'Buying a second home':{lvl:'high',offer:'Privilege Banking account, home loan, family protection',topic:'the home-loan topic',channel:'Phone call'},
@@ -122,83 +176,113 @@ const EVENTS={
   'None detected':{lvl:'low',offer:'Premier savings account, premium card',topic:'general wealth review',channel:'Email'},
 };
 const CITIES=['Ho Chi Minh City','Hanoi','Da Nang','Hai Phong','Can Tho'];
-const CITYW=[.5,.3,.1,.05,.05];
 const BANDS=['25-30','30-35','35-40','40-45','45-50','50-60'];
+
+function defaults(){
+  const sig={};for(const k in SIGNALS)sig[k]={on:true,w:SIGNALS[k].w};
+  return{sig,ready:75,emerging:55,cap:98,callDays:3,contactDays:14,
+    minScore:0,requireConsent:false,cities:[...CITIES],bands:[...BANDS],maxRows:100};
+}
+let cfg=defaults();
+try{const s=localStorage.getItem('acs-config');if(s){const o=JSON.parse(s);cfg=Object.assign(defaults(),o,{sig:Object.assign(defaults().sig,o.sig||{})})}}catch(e){}
+function saveCfg(){try{localStorage.setItem('acs-config',JSON.stringify(cfg))}catch(e){}}
+
+/* ---------- Prospect data (strength per signal, 0-1) ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(2027);
+const pick=a=>a[Math.floor(R()*a.length)];
+const between=(a,b)=>Math.round(a+R()*(b-a));
 const SOURCES=['wealth webinar sign-up','KOL partner campaign','UOB-backed campaign','Licensed lead list (legal-reviewed)','Partner event registration'];
 const MONTHS=['Aug','Sep','Oct','Nov','Dec'];
-
+const CITYW=[.5,.3,.1,.05,.05];
 function city(){let r=R(),s=0;for(let i=0;i<CITIES.length;i++){s+=CITYW[i];if(r<s)return CITIES[i]}return CITIES[0]}
-
-function build(id,keys,fixed){
-  const sigs=keys.map(k=>({k,label:SIGNALS[k].label,pts:fixed?fixed[k]:between(...SIGNALS[k].w)}));
-  sigs.sort((a,b)=>b.pts-a.pts);
-  const score=Math.min(98,sigs.reduce((s,x)=>s+x.pts,0));
-  const evs=sigs.filter(s=>SIGNALS[s.k].event);
-  const event=evs.length?SIGNALS[evs[0].k].event:'None detected';
-  return{id,sigs,score,event};
+// Strength ranges chosen so default weights give point ranges of roughly 70-100% of the weight
+function mk(id,keys,fixedPts){
+  const str={};
+  keys.forEach(k=>{str[k]=fixedPts?fixedPts[k]/SIGNALS[k].w:(0.72+R()*0.28)});
+  return{id,str};
 }
-
 const P=[];
-// Hero prospect from slide 4
-P.push(Object.assign(build('P-0147',['role','home','webinar','travel','network'],{role:28,home:22,webinar:17,travel:12,network:7}),
+P.push(Object.assign(mk('P-0147',['role','home','webinar','travel','network'],{role:28,home:22,webinar:17,travel:12,network:7}),
   {city:'Ho Chi Minh City',band:'35-40',source:'wealth webinar sign-up',srcDate:'12 Nov',consent:true}));
-const combos=[['role','promo','travel','network'],['biz','travel','fx'],['role','webinar','retire'],['edu','role','travel'],['home','webinar','fx'],['biz','role','network','fx'],['retire','webinar','network'],['promo','fx','network'],['role','travel','fx'],['edu','webinar','network'],['home','role','network'],['biz','webinar','travel'],['promo','webinar'],['fx','travel','network'],['retire','role','webinar'],['home','travel','promo'],['edu','fx'],['network','webinar'],['promo','network'],['travel','fx'],['role','edu','webinar','fx'],['biz','home','travel'],['retire','fx'],['webinar','network','fx']];
-let n=2;
+const combos=[['role','promo','travel','network'],['biz','travel','fx'],['role','webinar','retire'],['edu','role','travel'],['home','webinar','fx'],['biz','role','network','fx'],['retire','webinar','network'],['promo','fx','network'],['role','travel','fx'],['edu','webinar','network'],['home','role','network'],['biz','webinar','travel'],['promo','webinar'],['fx','travel','network'],['retire','role','webinar'],['home','travel','promo'],['edu','fx'],['network','webinar'],['promo','network'],['travel','fx'],['role','edu','webinar','fx'],['biz','home','travel'],['retire','fx'],['webinar','network','fx'],
+  ['role','biz','home','travel'],['edu','home','role'],['retire','role','network','fx'],['promo','role','webinar'],['biz','fx','network'],['home','edu','webinar'],['role','travel','network'],['biz','edu','travel'],['retire','travel'],['promo','home','fx']];
 combos.forEach(c=>{
   const id='P-0'+String(100+Math.floor(R()*850)).padStart(3,'0');
   if(P.find(x=>x.id===id))return;
-  const p=build(id,c);
+  const p=mk(id,c);
   p.city=city();p.band=pick(BANDS);p.source=pick(SOURCES);p.srcDate=between(1,28)+' '+pick(MONTHS);
   p.consent=R()>.14;
   P.push(p);
 });
-P.sort((a,b)=>b.score-a.score);
 
-function tier(s){return s>=75?'Affluent-ready':s>=55?'Affluent-emerging':'Watchlist'}
-function horizon(s){return s>=75?'within 12 months':s>=55?'within 24 months':'beyond 24 months'}
+/* ---------- Scoring with the live configuration ---------- */
+function compute(p){
+  const sigs=[];
+  for(const k in p.str){
+    const c=cfg.sig[k];if(!c||!c.on||c.w<=0)continue;
+    sigs.push({k,label:SIGNALS[k].label,pts:Math.round(p.str[k]*c.w)});
+  }
+  sigs.sort((a,b)=>b.pts-a.pts);
+  const raw=sigs.reduce((s,x)=>s+x.pts,0);
+  const evs=sigs.filter(s=>SIGNALS[s.k].event);
+  return{sigs,raw,score:Math.min(cfg.cap,raw),event:evs.length?SIGNALS[evs[0].k].event:'None detected'};
+}
+function scoreAll(){P.forEach(p=>Object.assign(p,compute(p)))}
+function inScope(p){
+  return p.score>=cfg.minScore&&cfg.cities.includes(p.city)&&cfg.bands.includes(p.band)&&(!cfg.requireConsent||p.consent);
+}
+const tier=s=>s>=cfg.ready?'Affluent-ready':s>=cfg.emerging?'Affluent-emerging':'Watchlist';
+const horizon=s=>s>=cfg.ready?'within 12 months':s>=cfg.emerging?'within 24 months':'beyond 24 months';
 function action(p){
   const e=EVENTS[p.event];
   if(!p.consent) return{head:'Hold. Consent not confirmed',body:'Do not contact. Send the consent request first. This prospect is ranked, but cannot be approached until marketing and profiling consent is active.',blocked:true};
-  if(p.score>=75) return{head:'Call within 3 days',body:`${e.channel==='Meeting invite'?'Invite to a meeting':'Call'} within 3 days. Open with ${e.topic}. Offer a Privilege Banking introduction.`};
-  if(p.score>=55) return{head:'Contact within 2 weeks',body:`${e.channel}, within 2 weeks. Open with ${e.topic}. Share a relevant wealth event invitation.`};
+  if(p.score>=cfg.ready) return{head:`Call within ${cfg.callDays} days`,body:`${e.channel==='Meeting invite'?'Invite to a meeting':'Call'} within ${cfg.callDays} days. Open with ${e.topic}. Offer a Privilege Banking introduction.`};
+  if(p.score>=cfg.emerging) return{head:`Contact within ${cfg.contactDays} days`,body:`${e.channel}, within ${cfg.contactDays} days. Open with ${e.topic}. Share a relevant wealth event invitation.`};
   return{head:'Nurture',body:'Add to a campaign audience. Re-score after the next consented interaction. Do not assign an RM yet.'};
 }
 
-/* ---------- State ---------- */
+/* ---------- Helpers ---------- */
 const state={q:'',city:'',band:'',event:'',min:0,sort:'score',dir:-1,fb:{}};
 const $=s=>document.querySelector(s);
 const app=$('#app'), crumb=$('#crumb');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+function setNav(w){$('#nav-list').classList.toggle('on',w==='list');$('#nav-cfg').classList.toggle('on',w==='cfg')}
+function isDefaultScope(){return cfg.minScore===0&&!cfg.requireConsent&&cfg.cities.length===CITIES.length&&cfg.bands.length===BANDS.length}
 
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-
-/* ---------- List screen ---------- */
+/* ---------- Prospect list ---------- */
 function filtered(){
   const q=state.q.toLowerCase();
-  let r=P.filter(p=>(!q||(p.id+p.city+p.event+p.sigs.map(s=>s.label).join(' ')).toLowerCase().includes(q))
+  let r=P.filter(inScope).filter(p=>(!q||(p.id+p.city+p.event+p.sigs.map(s=>s.label).join(' ')).toLowerCase().includes(q))
     &&(!state.city||p.city===state.city)&&(!state.band||p.band===state.band)
     &&(!state.event||p.event===state.event)&&p.score>=state.min);
-  const key={score:p=>p.score,id:p=>p.id,city:p=>p.city,band:p=>p.band,event:p=>p.event}[state.sort];
+  const key={score:p=>p.score,id:p=>p.id,event:p=>p.event}[state.sort];
   r.sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*state.dir});
-  return r;
+  return r.slice(0,cfg.maxRows);
 }
 function renderList(){
-  crumb.textContent='Ranked prospects';
-  const all=P, ready=all.filter(p=>p.score>=75).length, em=all.filter(p=>p.score>=55&&p.score<75).length;
-  const ok=all.filter(p=>p.consent).length;
+  setNav('list');
+  crumb.innerHTML='<b>Ranked prospects</b>';
+  const base=P.filter(inScope);
+  const ready=base.filter(p=>p.score>=cfg.ready).length, em=base.filter(p=>p.score>=cfg.emerging&&p.score<cfg.ready).length;
+  const ok=base.length?Math.round(base.filter(p=>p.consent).length/base.length*100):0;
   const events=[...new Set(P.map(p=>p.event))];
+  const cities=CITIES.filter(c=>cfg.cities.includes(c)), bands=BANDS.filter(c=>cfg.bands.includes(c));
   app.innerHTML=`
   <h1>Ranked prospects</h1>
   <p class="sub">Affluent and affluent-ready prospects, ordered by affluence score. Every score lists its reasons.</p>
+  ${isDefaultScope()?'':`<div class="scopebar">Scope filters from Configuration are active: ${P.length-base.length} prospects hidden.<a href="#settings">Edit</a></div>`}
   <div class="kpis">
-    <div class="kpi"><div class="n">${all.length}</div><div class="l">Prospects scored</div></div>
-    <div class="kpi"><div class="n">${ready}</div><div class="l">Affluent-ready (score 75+)</div></div>
-    <div class="kpi"><div class="n">${em}</div><div class="l">Affluent-emerging (55-74)</div></div>
-    <div class="kpi"><div class="n">${Math.round(ok/all.length*100)}%</div><div class="l">With active consent</div></div>
+    <div class="kpi"><div class="n">${base.length}</div><div class="l">Prospects scored</div></div>
+    <div class="kpi"><div class="n">${ready}</div><div class="l">Affluent-ready (score ${cfg.ready}+)</div></div>
+    <div class="kpi"><div class="n">${em}</div><div class="l">Affluent-emerging (${cfg.emerging}-${cfg.ready-1})</div></div>
+    <div class="kpi"><div class="n">${ok}%</div><div class="l">With active consent</div></div>
   </div>
   <div class="filters">
     <input type="search" id="q" placeholder="Search ID, city, signal or life event" value="${esc(state.q)}">
-    <select id="city"><option value="">All cities</option>${CITIES.map(c=>`<option ${state.city===c?'selected':''}>${c}</option>`).join('')}</select>
-    <select id="band"><option value="">All age bands</option>${BANDS.map(c=>`<option ${state.band===c?'selected':''}>${c}</option>`).join('')}</select>
+    <select id="city"><option value="">All cities</option>${cities.map(c=>`<option ${state.city===c?'selected':''}>${c}</option>`).join('')}</select>
+    <select id="band"><option value="">All age bands</option>${bands.map(c=>`<option ${state.band===c?'selected':''}>${c}</option>`).join('')}</select>
     <select id="event"><option value="">All life events</option>${events.map(c=>`<option ${state.event===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <label>Min score <input type="range" id="min" min="0" max="90" step="5" value="${state.min}"><b id="minv">${state.min}</b></label>
     <span class="count" id="count"></span>
@@ -212,17 +296,17 @@ function renderList(){
     <th class="hide">Top reason</th>
     <th>Consent</th>
   </tr></thead><tbody id="tb"></tbody></table>
-  <p class="foot">Prototype screen, synthetic data. The people and scores are invented. Click a row to see the prospect detail.</p>`;
+  <p class="foot">Click a row to see the prospect detail. Weights, thresholds and scope are set under Configuration.</p>`;
   const upd=()=>{
     const r=filtered();
-    $('#count').textContent=`${r.length} of ${P.length} prospects`;
+    $('#count').textContent=`${r.length} of ${base.length} prospects`;
     $('#tb').innerHTML=r.length?r.map((p,i)=>`<tr data-id="${p.id}">
       <td class="rank">${i+1}</td>
       <td class="pid">${p.id}<small>${p.city} · age ${p.band}</small></td>
       <td><div class="score"><b>${p.score}</b><div class="bar"><i style="width:${p.score}%"></i></div></div></td>
-      <td><span class="tag ${p.score>=75?'hot':''}">${tier(p.score)}</span></td>
+      <td><span class="tag ${p.score>=cfg.ready?'hot':''}">${tier(p.score)}</span></td>
       <td>${esc(p.event)}</td>
-      <td class="why hide">${esc(p.sigs[0].label)}</td>
+      <td class="why hide">${p.sigs[0]?esc(p.sigs[0].label):'No active signals'}</td>
       <td>${p.consent?'<span class="tag ok">Active</span>':'<span class="tag warn">Pending</span>'}</td></tr>`).join('')
       :'<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:30px">No prospects match these filters.</td></tr>';
   };
@@ -237,22 +321,24 @@ function renderList(){
   $('#tb').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)location.hash=tr.dataset.id};
 }
 
-/* ---------- Detail screen ---------- */
+/* ---------- Prospect detail ---------- */
 function renderDetail(p){
-  crumb.textContent=`Ranked prospects › ${p.id} · ${p.city} · age band ${p.band}`;
-  const e=EVENTS[p.event], a=action(p), max=Math.max(...p.sigs.map(s=>s.pts));
+  setNav('list');
+  crumb.innerHTML=`Ranked prospects › <b>${p.id}</b> · ${p.city} · age band ${p.band}`;
+  const e=EVENTS[p.event], a=action(p), max=Math.max(1,...p.sigs.map(s=>s.pts));
   const fb=state.fb[p.id];
+  const msg=v=>v==='accepted'?'Lead accepted. Outcome feedback recorded for the pilot review.':'Marked not a fit. Feedback recorded to tune the scorecard.';
   app.innerHTML=`
   <button class="back" id="back">← Back to ranked prospects</button>
   <div class="grid">
     <div class="stack">
       <div class="card"><div class="uc">UC1 · AFFLUENT IDENTIFICATION</div>
         <div class="hero"><div class="big">${p.score}<small>Affluence score</small></div>
-        <p><b>${tier(p.score)}.</b>${p.score>=75?'Likely to meet':p.score>=55?'May meet':'Unlikely to meet soon'} the Privilege Banking threshold ${horizon(p.score)}.</p></div></div>
+        <p><b>${tier(p.score)}.</b>${p.score>=cfg.ready?'Likely to meet':p.score>=cfg.emerging?'May meet':'Unlikely to meet soon'} the Privilege Banking threshold ${horizon(p.score)}.</p></div></div>
       <div class="card"><h3>Why this score</h3>
-        ${p.sigs.map(s=>`<div class="sig"><span>${esc(s.label)}</span><div class="bar"><i style="width:${s.pts/max*100}%"></i></div><span>+${s.pts}</span></div>`).join('')}
-        <div class="sig" style="border-top:1px solid var(--line);margin-top:6px"><b>Total</b><span></span><span>${p.sigs.reduce((s,x)=>s+x.pts,0)}</span></div>
-        <p class="why" style="margin-top:8px">Pilot v1 scorecard: weighted signals, checked by RMs in a blind review.</p></div>
+        ${p.sigs.length?p.sigs.map(s=>`<div class="sig"><span>${esc(s.label)}</span><div class="bar"><i style="width:${s.pts/max*100}%"></i></div><span>+${s.pts}</span></div>`).join(''):'<p class="why">No active signals for this prospect.</p>'}
+        <div class="sig" style="border-top:1px solid var(--line);margin-top:6px"><b>Total${p.raw>cfg.cap?` (capped at ${cfg.cap})`:''}</b><span></span><span>${p.score}</span></div>
+        <p class="why" style="margin-top:8px">Explainable scorecard of weighted signals, checked by RMs in a blind review. Weights are set under Configuration.</p></div>
     </div>
     <div class="stack">
       <div class="card"><div class="uc">UC2 · NEEDS AND LIFE EVENTS · UC3 · OFFER MATCHING</div><h3>Likely need and offer</h3>
@@ -263,25 +349,96 @@ function renderDetail(p){
         ${a.blocked?'':`<div class="btns">
           <button class="btn p" data-fb="accepted">Accept lead</button>
           <button class="btn g" data-fb="rejected">Not a fit</button></div>`}
-        <div class="note" id="note">${fb?(fb==='accepted'?'Lead accepted. Outcome feedback recorded for the pilot review.':'Marked not a fit. Feedback recorded to tune the scorecard.'):''}</div></div>
+        <div class="note" id="note">${fb?msg(fb):''}</div></div>
       <div class="card"><h3>Data and consent</h3>
         <div class="row"><span>Source</span><span>${esc(p.source)}, ${p.srcDate}</span></div>
         <div class="row"><span>Consent</span><span class="${p.consent?'consent-ok':'consent-no'}">${p.consent?'marketing and profiling, active':'marketing and profiling, pending'}</span></div>
         <div class="row"><span>Retention</span><span>Stored until pilot end, or on withdrawal</span></div></div>
     </div>
-  </div>
-  <p class="foot">Synthetic data for illustration. The person and scores are invented.</p>`;
+  </div>`;
   $('#back').onclick=()=>{location.hash=''};
   document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{
-    state.fb[p.id]=b.dataset.fb;
-    $('#note').textContent=b.dataset.fb==='accepted'?'Lead accepted. Outcome feedback recorded for the pilot review.':'Marked not a fit. Feedback recorded to tune the scorecard.';
+    state.fb[p.id]=b.dataset.fb;$('#note').textContent=msg(b.dataset.fb);
   });
+}
+
+/* ---------- Configuration (admin) ---------- */
+function renderConfig(){
+  setNav('cfg');
+  crumb.innerHTML='<b>Configuration</b> · Scoring and filters';
+  const skeys=Object.keys(SIGNALS);
+  app.innerHTML=`
+  <h1>Configuration</h1>
+  <p class="sub">Set which signals identify an affluent prospect, how much each one counts, and who appears in the ranked list. Changes apply to scores immediately.</p>
+  <div class="cfg">
+    <div>
+      <div class="card"><h3>Affluence signals and weights</h3>
+        <p class="hint">Points a signal adds at full strength. A prospect's score is the sum of its active signals, up to the score cap.</p>
+        ${skeys.map(k=>`<div class="srow ${cfg.sig[k].on?'':'off'}" data-k="${k}">
+          <label class="sw"><input type="checkbox" data-on="${k}" ${cfg.sig[k].on?'checked':''}><span></span></label>
+          <div class="nm"><b>${esc(SIGNALS[k].label)}</b><small>${esc(SIGNALS[k].desc)}${SIGNALS[k].event?' · drives life event':''}</small></div>
+          <input type="range" min="0" max="40" step="1" value="${cfg.sig[k].w}" data-w="${k}">
+          <div class="val" id="v-${k}">${cfg.sig[k].w}</div></div>`).join('')}
+      </div>
+      <div class="card"><h3>Score thresholds and actions</h3>
+        <div class="fld"><div>Affluent-ready from score<small>Prospects at or above this get the RM call action</small></div><input type="number" min="1" max="100" id="ready" value="${cfg.ready}"></div>
+        <div class="fld"><div>Affluent-emerging from score<small>Must be below the affluent-ready threshold</small></div><input type="number" min="1" max="99" id="emerging" value="${cfg.emerging}"></div>
+        <div class="fld"><div>Score cap<small>Highest score a prospect can reach</small></div><input type="number" min="50" max="100" id="cap" value="${cfg.cap}"></div>
+        <div class="fld"><div>Call within (days)<small>For affluent-ready prospects</small></div><input type="number" min="1" max="30" id="callDays" value="${cfg.callDays}"></div>
+        <div class="fld"><div>Contact within (days)<small>For affluent-emerging prospects</small></div><input type="number" min="1" max="60" id="contactDays" value="${cfg.contactDays}"></div>
+      </div>
+      <div class="card"><h3>Prospect list filters</h3>
+        <p class="hint">Prospects outside this scope are hidden from the ranked list and the counts.</p>
+        <div class="fld"><div>Minimum score to list<small>Hide prospects below this score</small></div><input type="number" min="0" max="100" id="minScore" value="${cfg.minScore}"></div>
+        <div class="fld"><div>Maximum rows<small>Cap on the ranked list length</small></div><input type="number" min="5" max="500" id="maxRows" value="${cfg.maxRows}"></div>
+        <div class="fld"><div>Only prospects with active consent<small>Hide those with consent pending</small></div><label class="sw" style="justify-self:end"><input type="checkbox" id="requireConsent" ${cfg.requireConsent?'checked':''}><span></span></label></div>
+        <div style="padding:10px 0 2px;border-top:1px solid var(--line)"><div style="font-weight:600">Cities</div>
+          <div class="chips">${CITIES.map(c=>`<label class="chip ${cfg.cities.includes(c)?'on':''}"><input type="checkbox" data-city="${c}" ${cfg.cities.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div>
+        <div style="padding:10px 0 2px"><div style="font-weight:600">Age bands</div>
+          <div class="chips">${BANDS.map(c=>`<label class="chip ${cfg.bands.includes(c)?'on':''}"><input type="checkbox" data-band="${c}" ${cfg.bands.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div>
+      </div>
+    </div>
+    <div class="prev card" id="prev"></div>
+  </div>
+  <div class="sticky-actions"><button class="btn p" id="save">Save configuration</button><button class="btn l" id="reset">Reset to defaults</button></div>`;
+
+  const num=id=>{const v=parseInt($('#'+id).value,10);return isNaN(v)?0:v};
+  function preview(){
+    scoreAll();
+    const base=P.filter(inScope), n=base.length||1;
+    const r=base.filter(p=>p.score>=cfg.ready).length, e=base.filter(p=>p.score>=cfg.emerging&&p.score<cfg.ready).length, w=base.length-r-e;
+    const warn=cfg.emerging>=cfg.ready?'<p style="color:var(--amber);font-size:12.5px;margin-top:10px">The emerging threshold should be below the ready threshold.</p>':'';
+    $('#prev').innerHTML=`<h3>Live preview</h3>
+      <div class="n">${r}</div><div class="l">affluent-ready of ${base.length} listed prospects</div>
+      <div class="mini"><i style="width:${r/n*100}%;background:var(--red)"></i><i style="width:${e/n*100}%;background:#f19aab"></i><i style="width:${w/n*100}%;background:#d9d2d5"></i></div>
+      <div class="leg"><span>Affluent-ready (${cfg.ready}+)</span><b>${r}</b></div>
+      <div class="leg"><span>Affluent-emerging (${cfg.emerging}+)</span><b>${e}</b></div>
+      <div class="leg"><span>Watchlist</span><b>${w}</b></div>
+      <div class="leg"><span>Hidden by filters</span><b>${P.length-base.length}</b></div>
+      <div class="leg"><span>Total weight of active signals</span><b>${skeys.reduce((s,k)=>s+(cfg.sig[k].on?cfg.sig[k].w:0),0)}</b></div>${warn}`;
+  }
+  const read=()=>{
+    cfg.ready=Math.max(1,Math.min(100,num('ready')));cfg.emerging=Math.max(1,Math.min(99,num('emerging')));
+    cfg.cap=Math.max(50,Math.min(100,num('cap')||98));cfg.callDays=Math.max(1,num('callDays')||3);cfg.contactDays=Math.max(1,num('contactDays')||14);
+    cfg.minScore=Math.max(0,Math.min(100,num('minScore')));cfg.maxRows=Math.max(5,num('maxRows')||100);
+    cfg.requireConsent=$('#requireConsent').checked;preview();
+  };
+  document.querySelectorAll('input[type=number],#requireConsent').forEach(i=>i.oninput=read);
+  document.querySelectorAll('[data-w]').forEach(i=>i.oninput=()=>{const k=i.dataset.w;cfg.sig[k].w=+i.value;$('#v-'+k).textContent=i.value;preview()});
+  document.querySelectorAll('[data-on]').forEach(i=>i.onchange=()=>{const k=i.dataset.on;cfg.sig[k].on=i.checked;i.closest('.srow').classList.toggle('off',!i.checked);preview()});
+  const chipset=(attr,key)=>document.querySelectorAll(`[data-${attr}]`).forEach(i=>i.onchange=()=>{
+    const v=i.dataset[attr];cfg[key]=i.checked?[...new Set([...cfg[key],v])]:cfg[key].filter(x=>x!==v);
+    i.closest('.chip').classList.toggle('on',i.checked);preview()});
+  chipset('city','cities');chipset('band','bands');
+  $('#save').onclick=()=>{read();saveCfg();toast('Configuration saved')};
+  $('#reset').onclick=()=>{cfg=defaults();saveCfg();scoreAll();renderConfig();toast('Defaults restored')};
+  preview();
 }
 
 function route(){
   const id=location.hash.slice(1), p=P.find(x=>x.id===id);
-  window.scrollTo(0,0);
-  p?renderDetail(p):renderList();
+  window.scrollTo(0,0);scoreAll();
+  if(id==='settings')renderConfig();else if(p)renderDetail(p);else renderList();
 }
 window.addEventListener('hashchange',route);
 route();
