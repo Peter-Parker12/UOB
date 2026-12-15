@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affluent Customer Scanner · Prototype demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E4274A; --red-d:#c81e3f; --ink:#1f0a0c; --ink2:#2b1215; --bg:#f4f2f3; --card:#fff;
+  --line:#e6e2e4; --mute:#6b6468; --green:#1d8a3c; --amber:#b86e00; --soft:#fbe9ed;
+  --h:'Montserrat',system-ui,sans-serif; --b:'Figtree',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--b);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 28px;position:sticky;top:0;z-index:5}
+.brand{font-family:var(--h);font-weight:800;font-size:17px}
+.brand b{color:var(--red)}
+.crumb{color:#c9bfc2;font-size:13px}
+.pill{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:6px 14px;border-radius:999px;text-transform:uppercase}
+main{max-width:1240px;margin:0 auto;padding:24px 28px 60px}
+h1{font-family:var(--h);font-size:24px;font-weight:800;margin-bottom:4px}
+.sub{color:var(--mute);margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.kpi .n{font-family:var(--h);font-weight:800;font-size:26px;color:var(--red)}
+.kpi .l{color:var(--mute);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filters input,.filters select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.filters input[type=search]{min-width:230px}
+.filters label{color:var(--mute);font-size:12px;display:flex;align-items:center;gap:8px}
+.filters input[type=range]{padding:0;accent-color:var(--red);width:120px}
+.count{margin-left:auto;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:var(--ink);color:#fff;text-align:left;font-size:12px;padding:12px 14px;font-weight:600;white-space:nowrap}
+th.s{cursor:pointer;user-select:none}
+th.s:hover{background:var(--ink2)}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:#fdf5f7}
+.rank{color:var(--mute);font-weight:600;width:36px}
+.pid{font-weight:700}
+.pid small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.score{display:flex;align-items:center;gap:10px;min-width:130px}
+.score b{font-family:var(--h);font-size:18px;width:30px}
+.bar{flex:1;height:7px;background:#efeaec;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:9px}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:#f0ecee;color:#40373a;white-space:nowrap}
+.tag.hot{background:var(--soft);color:var(--red-d)}
+.tag.ok{background:#e4f4e8;color:var(--green)}
+.tag.warn{background:#fdf0d8;color:var(--amber)}
+.why{color:var(--mute);font-size:12.5px}
+.foot{margin-top:16px;color:var(--mute);font-size:12px}
+/* detail */
+.back{background:none;border:0;color:var(--red-d);font-weight:700;margin-bottom:10px;padding:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{font-family:var(--h);font-size:14px;font-weight:700;margin-bottom:10px}
+.hero{display:flex;gap:20px;align-items:center}
+.big{font-family:var(--h);font-weight:800;font-size:64px;color:var(--red);line-height:1}
+.big small{display:block;font-family:var(--b);font-weight:400;font-size:12px;color:var(--mute);margin-top:4px}
+.hero p b{display:block;margin-bottom:2px}
+.sig{display:grid;grid-template-columns:230px 1fr 40px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.sig .bar{height:9px}
+.sig span:last-child{text-align:right;font-weight:700}
+.dark{background:var(--ink);color:#fff;border:0}
+.dark h3{color:#ff8da1}
+.dark p+p{margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--mute)}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid transparent;font-weight:700}
+.btn.p{background:var(--red);color:#fff}
+.btn.p:hover{background:var(--red-d)}
+.btn.g{background:#fff;color:#fff;background:transparent;border-color:#5b4549}
+.btn.g:hover{border-color:#fff}
+.note{margin-top:10px;font-size:12.5px;color:#ffb3c0;min-height:18px}
+.stack{display:grid;gap:16px;align-content:start}
+.uc{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--red);margin-bottom:4px}
+.consent-no{color:var(--amber);font-weight:700}
+.consent-ok{color:var(--green);font-weight:700}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.sig{grid-template-columns:1fr 1fr 40px}td.hide,th.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">Affluent <b>Customer Scanner</b></div>
+  <div class="crumb" id="crumb">Ranked prospects</div>
+  <div class="pill">Prototype · synthetic data</div>
+</div>
+<main id="app"></main>
+
+<script>
+/* ---------- Synthetic data (all people and scores are invented) ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(2027);
+const pick=a=>a[Math.floor(R()*a.length)];
+const between=(a,b)=>Math.round(a+R()*(b-a));
+
+const SIGNALS={
+  role:{label:'Senior role at a large employer',w:[20,28]},
+  home:{label:'Searching for a second home',w:[15,22],event:'Buying a second home'},
+  webinar:{label:'Attended wealth webinar',w:[12,18]},
+  travel:{label:'Frequent overseas travel',w:[8,14]},
+  network:{label:'Professional network signals',w:[5,9]},
+  biz:{label:'Business owner registration',w:[18,26],event:'Growing or selling a business'},
+  edu:{label:'Overseas education enquiry for a child',w:[12,18],event:"Funding a child's education abroad"},
+  retire:{label:'Engages with retirement planning content',w:[10,16],event:'Planning for retirement'},
+  fx:{label:'Engages with investment and FX content',w:[8,14]},
+  promo:{label:'Recent promotion or job change',w:[10,16],event:'New role, rising income'},
+};
+const EVENTS={
+  'Buying a second home':{lvl:'high',offer:'Privilege Banking account, home loan, family protection',topic:'the home-loan topic',channel:'Phone call'},
+  'Growing or selling a business':{lvl:'high',offer:'Privilege Banking account, business-owner wealth plan, FX services',topic:'business cash and wealth planning',channel:'Phone call'},
+  "Funding a child's education abroad":{lvl:'medium',offer:'Privilege Banking account, education savings plan, FX transfers',topic:'education funding',channel:'Phone call'},
+  'Planning for retirement':{lvl:'medium',offer:'Privilege Banking account, retirement and insurance plan, term deposits',topic:'retirement planning',channel:'Meeting invite'},
+  'New role, rising income':{lvl:'medium',offer:'Privilege Banking account, investment starter plan, premium card',topic:'building savings and investments',channel:'Email then call'},
+  'None detected':{lvl:'low',offer:'Premier savings account, premium card',topic:'general wealth review',channel:'Email'},
+};
+const CITIES=['Ho Chi Minh City','Hanoi','Da Nang','Hai Phong','Can Tho'];
+const CITYW=[.5,.3,.1,.05,.05];
+const BANDS=['25-30','30-35','35-40','40-45','45-50','50-60'];
+const SOURCES=['wealth webinar sign-up','KOL partner campaign','UOB-backed campaign','Licensed lead list (legal-reviewed)','Partner event registration'];
+const MONTHS=['Aug','Sep','Oct','Nov','Dec'];
+
+function city(){let r=R(),s=0;for(let i=0;i<CITIES.length;i++){s+=CITYW[i];if(r<s)return CITIES[i]}return CITIES[0]}
+
+function build(id,keys,fixed){
+  const sigs=keys.map(k=>({k,label:SIGNALS[k].label,pts:fixed?fixed[k]:between(...SIGNALS[k].w)}));
+  sigs.sort((a,b)=>b.pts-a.pts);
+  const score=Math.min(98,sigs.reduce((s,x)=>s+x.pts,0));
+  const evs=sigs.filter(s=>SIGNALS[s.k].event);
+  const event=evs.length?SIGNALS[evs[0].k].event:'None detected';
+  return{id,sigs,score,event};
+}
+
+const P=[];
+// Hero prospect from slide 4
+P.push(Object.assign(build('P-0147',['role','home','webinar','travel','network'],{role:28,home:22,webinar:17,travel:12,network:7}),
+  {city:'Ho Chi Minh City',band:'35-40',source:'wealth webinar sign-up',srcDate:'12 Nov',consent:true}));
+const combos=[['role','promo','travel','network'],['biz','travel','fx'],['role','webinar','retire'],['edu','role','travel'],['home','webinar','fx'],['biz','role','network','fx'],['retire','webinar','network'],['promo','fx','network'],['role','travel','fx'],['edu','webinar','network'],['home','role','network'],['biz','webinar','travel'],['promo','webinar'],['fx','travel','network'],['retire','role','webinar'],['home','travel','promo'],['edu','fx'],['network','webinar'],['promo','network'],['travel','fx'],['role','edu','webinar','fx'],['biz','home','travel'],['retire','fx'],['webinar','network','fx']];
+let n=2;
+combos.forEach(c=>{
+  const id='P-0'+String(100+Math.floor(R()*850)).padStart(3,'0');
+  if(P.find(x=>x.id===id))return;
+  const p=build(id,c);
+  p.city=city();p.band=pick(BANDS);p.source=pick(SOURCES);p.srcDate=between(1,28)+' '+pick(MONTHS);
+  p.consent=R()>.14;
+  P.push(p);
+});
+P.sort((a,b)=>b.score-a.score);
+
+function tier(s){return s>=75?'Affluent-ready':s>=55?'Affluent-emerging':'Watchlist'}
+function horizon(s){return s>=75?'within 12 months':s>=55?'within 24 months':'beyond 24 months'}
+function action(p){
+  const e=EVENTS[p.event];
+  if(!p.consent) return{head:'Hold. Consent not confirmed',body:'Do not contact. Send the consent request first. This prospect is ranked, but cannot be approached until marketing and profiling consent is active.',blocked:true};
+  if(p.score>=75) return{head:'Call within 3 days',body:`${e.channel==='Meeting invite'?'Invite to a meeting':'Call'} within 3 days. Open with ${e.topic}. Offer a Privilege Banking introduction.`};
+  if(p.score>=55) return{head:'Contact within 2 weeks',body:`${e.channel}, within 2 weeks. Open with ${e.topic}. Share a relevant wealth event invitation.`};
+  return{head:'Nurture',body:'Add to a campaign audience. Re-score after the next consented interaction. Do not assign an RM yet.'};
+}
+
+/* ---------- State ---------- */
+const state={q:'',city:'',band:'',event:'',min:0,sort:'score',dir:-1,fb:{}};
+const $=s=>document.querySelector(s);
+const app=$('#app'), crumb=$('#crumb');
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- List screen ---------- */
+function filtered(){
+  const q=state.q.toLowerCase();
+  let r=P.filter(p=>(!q||(p.id+p.city+p.event+p.sigs.map(s=>s.label).join(' ')).toLowerCase().includes(q))
+    &&(!state.city||p.city===state.city)&&(!state.band||p.band===state.band)
+    &&(!state.event||p.event===state.event)&&p.score>=state.min);
+  const key={score:p=>p.score,id:p=>p.id,city:p=>p.city,band:p=>p.band,event:p=>p.event}[state.sort];
+  r.sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*state.dir});
+  return r;
+}
+function renderList(){
+  crumb.textContent='Ranked prospects';
+  const all=P, ready=all.filter(p=>p.score>=75).length, em=all.filter(p=>p.score>=55&&p.score<75).length;
+  const ok=all.filter(p=>p.consent).length;
+  const events=[...new Set(P.map(p=>p.event))];
+  app.innerHTML=`
+  <h1>Ranked prospects</h1>
+  <p class="sub">Affluent and affluent-ready prospects, ordered by affluence score. Every score lists its reasons.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">${all.length}</div><div class="l">Prospects scored</div></div>
+    <div class="kpi"><div class="n">${ready}</div><div class="l">Affluent-ready (score 75+)</div></div>
+    <div class="kpi"><div class="n">${em}</div><div class="l">Affluent-emerging (55-74)</div></div>
+    <div class="kpi"><div class="n">${Math.round(ok/all.length*100)}%</div><div class="l">With active consent</div></div>
+  </div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search ID, city, signal or life event" value="${esc(state.q)}">
+    <select id="city"><option value="">All cities</option>${CITIES.map(c=>`<option ${state.city===c?'selected':''}>${c}</option>`).join('')}</select>
+    <select id="band"><option value="">All age bands</option>${BANDS.map(c=>`<option ${state.band===c?'selected':''}>${c}</option>`).join('')}</select>
+    <select id="event"><option value="">All life events</option>${events.map(c=>`<option ${state.event===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <label>Min score <input type="range" id="min" min="0" max="90" step="5" value="${state.min}"><b id="minv">${state.min}</b></label>
+    <span class="count" id="count"></span>
+  </div>
+  <table><thead><tr>
+    <th>#</th>
+    <th class="s" data-k="id">Prospect</th>
+    <th class="s" data-k="score">Affluence score</th>
+    <th>Stage</th>
+    <th class="s" data-k="event">Likely life event</th>
+    <th class="hide">Top reason</th>
+    <th>Consent</th>
+  </tr></thead><tbody id="tb"></tbody></table>
+  <p class="foot">Prototype screen, synthetic data. The people and scores are invented. Click a row to see the prospect detail.</p>`;
+  const upd=()=>{
+    const r=filtered();
+    $('#count').textContent=`${r.length} of ${P.length} prospects`;
+    $('#tb').innerHTML=r.length?r.map((p,i)=>`<tr data-id="${p.id}">
+      <td class="rank">${i+1}</td>
+      <td class="pid">${p.id}<small>${p.city} · age ${p.band}</small></td>
+      <td><div class="score"><b>${p.score}</b><div class="bar"><i style="width:${p.score}%"></i></div></div></td>
+      <td><span class="tag ${p.score>=75?'hot':''}">${tier(p.score)}</span></td>
+      <td>${esc(p.event)}</td>
+      <td class="why hide">${esc(p.sigs[0].label)}</td>
+      <td>${p.consent?'<span class="tag ok">Active</span>':'<span class="tag warn">Pending</span>'}</td></tr>`).join('')
+      :'<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:30px">No prospects match these filters.</td></tr>';
+  };
+  upd();
+  $('#q').oninput=e=>{state.q=e.target.value;upd()};
+  $('#city').onchange=e=>{state.city=e.target.value;upd()};
+  $('#band').onchange=e=>{state.band=e.target.value;upd()};
+  $('#event').onchange=e=>{state.event=e.target.value;upd()};
+  $('#min').oninput=e=>{state.min=+e.target.value;$('#minv').textContent=state.min;upd()};
+  document.querySelectorAll('th.s').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k;state.dir=state.sort===k?-state.dir:(k==='score'?-1:1);state.sort=k;upd()});
+  $('#tb').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)location.hash=tr.dataset.id};
+}
+
+/* ---------- Detail screen ---------- */
+function renderDetail(p){
+  crumb.textContent=`Ranked prospects › ${p.id} · ${p.city} · age band ${p.band}`;
+  const e=EVENTS[p.event], a=action(p), max=Math.max(...p.sigs.map(s=>s.pts));
+  const fb=state.fb[p.id];
+  app.innerHTML=`
+  <button class="back" id="back">← Back to ranked prospects</button>
+  <div class="grid">
+    <div class="stack">
+      <div class="card"><div class="uc">UC1 · AFFLUENT IDENTIFICATION</div>
+        <div class="hero"><div class="big">${p.score}<small>Affluence score</small></div>
+        <p><b>${tier(p.score)}.</b>${p.score>=75?'Likely to meet':p.score>=55?'May meet':'Unlikely to meet soon'} the Privilege Banking threshold ${horizon(p.score)}.</p></div></div>
+      <div class="card"><h3>Why this score</h3>
+        ${p.sigs.map(s=>`<div class="sig"><span>${esc(s.label)}</span><div class="bar"><i style="width:${s.pts/max*100}%"></i></div><span>+${s.pts}</span></div>`).join('')}
+        <div class="sig" style="border-top:1px solid var(--line);margin-top:6px"><b>Total</b><span></span><span>${p.sigs.reduce((s,x)=>s+x.pts,0)}</span></div>
+        <p class="why" style="margin-top:8px">Pilot v1 scorecard: weighted signals, checked by RMs in a blind review.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="uc">UC2 · NEEDS AND LIFE EVENTS · UC3 · OFFER MATCHING</div><h3>Likely need and offer</h3>
+        <div class="row"><span>Life event</span><span><b>${esc(p.event)}</b>${p.event==='None detected'?'':` (${e.lvl})`}</span></div>
+        <div class="row"><span>Offer</span><span style="text-align:right;max-width:280px"><b>${esc(e.offer)}</b></span></div></div>
+      <div class="card dark"><div class="uc">UC4 · NEXT BEST ACTION</div><h3>Recommended action for the RM</h3>
+        <p><b>${esc(a.head)}</b></p><p>${esc(a.body)}</p>
+        ${a.blocked?'':`<div class="btns">
+          <button class="btn p" data-fb="accepted">Accept lead</button>
+          <button class="btn g" data-fb="rejected">Not a fit</button></div>`}
+        <div class="note" id="note">${fb?(fb==='accepted'?'Lead accepted. Outcome feedback recorded for the pilot review.':'Marked not a fit. Feedback recorded to tune the scorecard.'):''}</div></div>
+      <div class="card"><h3>Data and consent</h3>
+        <div class="row"><span>Source</span><span>${esc(p.source)}, ${p.srcDate}</span></div>
+        <div class="row"><span>Consent</span><span class="${p.consent?'consent-ok':'consent-no'}">${p.consent?'marketing and profiling, active':'marketing and profiling, pending'}</span></div>
+        <div class="row"><span>Retention</span><span>Stored until pilot end, or on withdrawal</span></div></div>
+    </div>
+  </div>
+  <p class="foot">Synthetic data for illustration. The person and scores are invented.</p>`;
+  $('#back').onclick=()=>{location.hash=''};
+  document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{
+    state.fb[p.id]=b.dataset.fb;
+    $('#note').textContent=b.dataset.fb==='accepted'?'Lead accepted. Outcome feedback recorded for the pilot review.':'Marked not a fit. Feedback recorded to tune the scorecard.';
+  });
+}
+
+function route(){
+  const id=location.hash.slice(1), p=P.find(x=>x.id===id);
+  window.scrollTo(0,0);
+  p?renderDetail(p):renderList();
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
